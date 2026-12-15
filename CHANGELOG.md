@@ -4,7 +4,8 @@
 
 LexKey là nhánh của OpenKey, sử dụng lại mã nguồn OpenKey (© Mai Vũ Tuyên, GPL v3). Các mục bên dưới phần này là lịch sử của OpenKey.
 
-##### LexKey 2.0.4 (15/12/2026)
+##### LexKey 26.0.0 (15/12/2026)
+Bản phát hành đầu tiên của LexKey.
 - Đổi tên ứng dụng thành LexKey, định danh `vn.hana.lexkey`. Cài đặt và bảng gõ tắt của OpenKey được tự chép sang ở lần chạy đầu (macOS và Windows).
 - Chỉ hỗ trợ kiểu gõ Telex và bảng mã Unicode dựng sẵn; bỏ VNI, Simple Telex, TCVN3, VNI Windows, Unicode tổ hợp, CP1258. Giao diện ghi rõ điều này.
 - macOS: thiết kế lại toàn bộ giao diện thành một cửa sổ cài đặt duy nhất (Bộ gõ, Gõ tắt, Chuyển mã, Hệ thống), hỗ trợ giao diện tối, biểu tượng mới.

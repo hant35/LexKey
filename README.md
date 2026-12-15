@@ -99,13 +99,24 @@ LexKey **chỉ** hỗ trợ kiểu gõ Telex và bảng mã Unicode dựng sẵn
 
 ## Cài đặt
 
-Hiện LexKey chưa có bản cài dựng sẵn. Khi có, các bản phát hành sẽ nằm ở trang [Releases](https://github.com/hant35/LexKey/releases). Trong lúc chờ, bạn có thể [build từ mã nguồn](#build-từ-mã-nguồn).
+Tải bản mới nhất ở trang [Releases](https://github.com/hant35/LexKey/releases/latest):
+
+| Tệp | Dành cho |
+|---|---|
+| `LexKey-<phiên bản>-macOS.zip` | macOS 12 trở lên (Apple Silicon và Intel) |
+| `LexKey-<phiên bản>-Windows.zip` | Windows 10 trở lên, gồm `LexKey64.exe` và `LexKey32.exe` |
+
+Bạn cũng có thể [build từ mã nguồn](#build-từ-mã-nguồn).
 
 ### macOS
 
-1. Kéo `LexKey.app` vào thư mục **Applications** rồi mở ứng dụng.
-2. Vào **Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Trợ năng**, bật **LexKey**.
-3. Biểu tượng LexKey xuất hiện trên thanh menu. Bấm vào để bật / tắt tiếng Việt hoặc mở **Cài đặt…**.
+1. Giải nén, kéo `LexKey.app` vào thư mục **Applications**.
+2. Bản phát hành chưa được Apple công chứng (notarize), nên lần đầu macOS sẽ chặn. Bấm chuột phải vào `LexKey.app` → **Mở** → **Mở**. Nếu vẫn bị chặn, vào **Cài đặt hệ thống → Quyền riêng tư & Bảo mật**, bấm **Vẫn mở**, hoặc chạy lệnh:
+   ```bash
+   xattr -dr com.apple.quarantine /Applications/LexKey.app
+   ```
+3. Vào **Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Trợ năng**, bật **LexKey**.
+4. Biểu tượng LexKey xuất hiện trên thanh menu. Bấm vào để bật / tắt tiếng Việt hoặc mở **Cài đặt…**.
 
 Mỗi lần thay bản build khác, macOS có thể yêu cầu cấp lại quyền Trợ năng: gỡ LexKey khỏi danh sách rồi thêm lại.
 
@@ -113,8 +124,9 @@ Nếu trước đây bạn dùng OpenKey, LexKey sẽ tự chép cài đặt và
 
 ### Windows
 
-1. Chạy `LexKey64.exe` (Windows 64-bit) hoặc `LexKey32.exe` (32-bit).
-2. Biểu tượng LexKey xuất hiện ở khay hệ thống. Bấm chuột phải để mở bảng điều khiển.
+1. Giải nén rồi chạy `LexKey64.exe` (Windows 64-bit) hoặc `LexKey32.exe` (32-bit).
+2. Tệp chưa được ký số nên Windows SmartScreen có thể cảnh báo: bấm **Thông tin thêm → Vẫn chạy**.
+3. Biểu tượng LexKey xuất hiện ở khay hệ thống. Bấm chuột phải để mở bảng điều khiển.
 
 Cài đặt được lưu trong registry tại `HKEY_CURRENT_USER\SOFTWARE\Hana\LexKey`. Cài đặt cũ của OpenKey được chép sang tự động ở lần chạy đầu.
 
