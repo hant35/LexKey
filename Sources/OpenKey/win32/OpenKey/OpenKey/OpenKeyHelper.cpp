@@ -22,7 +22,9 @@ redistribute your new version, it MUST be open source.
 
 static BYTE* _regData = 0;
 
-static LPCTSTR sk = TEXT("SOFTWARE\\TuyenMai\\OpenKey");
+static LPCTSTR sk = TEXT("SOFTWARE\\Hana\\LexKey");
+//LexKey used to be OpenKey: its settings are copied from here on the first run
+static LPCTSTR legacySk = TEXT("SOFTWARE\\TuyenMai\\OpenKey");
 static HKEY hKey;
 static LPCTSTR _runOnStartupKeyPath = _T("Software\\Microsoft\\Windows\\CurrentVersion\\Run");
 static TCHAR _executePath[MAX_PATH];
@@ -38,12 +40,17 @@ static string _unknownProgram = "UnknownProgram";
 
 int CF_RTF = RegisterClipboardFormat(_T("Rich Text Format"));
 int CF_HTML = RegisterClipboardFormat(_T("HTML Format"));
-int CF_OPENKEY = RegisterClipboardFormat(_T("OpenKey Format"));
+int CF_OPENKEY = RegisterClipboardFormat(_T("LexKey Format"));
 
 void OpenKeyHelper::openKey() {
 	LONG nError = RegOpenKeyEx(HKEY_CURRENT_USER, sk, NULL, KEY_ALL_ACCESS, &hKey);
 	if (nError == ERROR_FILE_NOT_FOUND) 	{
-		nError = RegCreateKeyEx(HKEY_CURRENT_USER, sk, NULL, NULL, REG_OPTION_NON_VOLATILE, KEY_CREATE_SUB_KEY, NULL, &hKey, NULL);
+		nError = RegCreateKeyEx(HKEY_CURRENT_USER, sk, NULL, NULL, REG_OPTION_NON_VOLATILE, KEY_ALL_ACCESS, NULL, &hKey, NULL);
+		HKEY legacyKey;
+		if (nError == ERROR_SUCCESS && RegOpenKeyEx(HKEY_CURRENT_USER, legacySk, NULL, KEY_READ, &legacyKey) == ERROR_SUCCESS) {
+			RegCopyTree(legacyKey, NULL, hKey);
+			RegCloseKey(legacyKey);
+		}
 	}
 	if (nError) {
 		LOG(L"result %d\n", nError);
@@ -92,23 +99,29 @@ BYTE * OpenKeyHelper::getRegBinary(LPCTSTR key, DWORD& outSize) {
 }
 
 void OpenKeyHelper::registerRunOnStartup(const int& val) {
+	//drop the startup entries the app registered while it was called OpenKey
+	RegOpenKeyEx(HKEY_CURRENT_USER, _runOnStartupKeyPath, NULL, KEY_ALL_ACCESS, &hKey);
+	RegDeleteValue(hKey, _T("OpenKey"));
+	RegCloseKey(hKey);
+	WinExec("schtasks /delete /tn OpenKey /f", SW_HIDE);
+
 	if (val) {
 		if (vRunAsAdmin) {
 			string path = wideStringToUtf8(getFullPath());
 			char buff[MAX_PATH];
-			sprintf_s(buff, "schtasks /create /sc onlogon /tn OpenKey /rl highest /tr \"%s\" /f", path.c_str());
+			sprintf_s(buff, "schtasks /create /sc onlogon /tn LexKey /rl highest /tr \"%s\" /f", path.c_str());
 			WinExec(buff, SW_HIDE);
 		} else {
 			RegOpenKeyEx(HKEY_CURRENT_USER, _runOnStartupKeyPath, NULL, KEY_ALL_ACCESS, &hKey);
 			wstring path = getFullPath();
-			RegSetValueEx(hKey, _T("OpenKey"), 0, REG_SZ, (byte*)path.c_str(), ((DWORD)path.size() + 1) * sizeof(TCHAR));
+			RegSetValueEx(hKey, _T("LexKey"), 0, REG_SZ, (byte*)path.c_str(), ((DWORD)path.size() + 1) * sizeof(TCHAR));
 			RegCloseKey(hKey);
 		}
 	} else {
 		RegOpenKeyEx(HKEY_CURRENT_USER, _runOnStartupKeyPath, NULL, KEY_ALL_ACCESS, &hKey);
-		RegDeleteValue(hKey, _T("OpenKey"));
+		RegDeleteValue(hKey, _T("LexKey"));
 		RegCloseKey(hKey);
-		WinExec("schtasks /delete  /tn OpenKey /f", SW_HIDE);
+		WinExec("schtasks /delete /tn LexKey /f", SW_HIDE);
 	}
 }
 
@@ -136,8 +149,8 @@ string& OpenKeyHelper::getFrontMostAppExecuteName() {
 		return _unknownProgram;
 	}
 	_exeName = _tcsrchr(_exePath, '\\') + 1;
-	if (wcscmp(_exeName, _T("OpenKey64.exe")) == 0 ||
-		wcscmp(_exeName, _T("OpenKey32.exe")) == 0 || 
+	if (wcscmp(_exeName, _T("LexKey64.exe")) == 0 ||
+		wcscmp(_exeName, _T("LexKey32.exe")) == 0 || 
 		wcscmp(_exeName, _T("explorer.exe")) == 0) {
 		return _exeNameUtf8;
 	}
@@ -303,27 +316,4 @@ wstring OpenKeyHelper::getVersionString() {
 	if (GetModuleFileName(NULL, szFilename, MAX_PATH) == 0) { 
 		return _T("");
 	}
-}
-
-wstring OpenKeyHelper::getContentOfUrl(LPCTSTR url){
-	WCHAR path[MAX_PATH];
-	GetTempPath2(MAX_PATH, path);
-	wsprintf(path, TEXT("%s\\_OpenKey.tempf"), path);
-	HRESULT res = URLDownloadToFile(NULL, url, path, 0, NULL);
-	
-	if (res == S_OK) {
-		std::wifstream t(path);
-		std::wstringstream buffer;
-		buffer << t.rdbuf();
-		t.close();
-		DeleteFile(path);
-		return buffer.str();
-	} else if (res == E_OUTOFMEMORY) {
-		
-	} else if (res == INET_E_DOWNLOAD_FAILURE) {
-		
-	} else {
-		
-	}
-	return L"";
 }

@@ -55,14 +55,12 @@ extern wchar_t _logBuffer[1024];
 #define APP_SET_DATA(KEY, VAL) KEY = VAL; OpenKeyHelper::setRegInt(_T(#KEY), KEY)
 #define APP_GET_DATA(KEY, DEFAULT_VAL) KEY = OpenKeyHelper::getRegInt(_T(#KEY), DEFAULT_VAL)
 
-#define APP_CLASS _T("OpenKeyVietnameseInputMethod")
+#define APP_CLASS _T("LexKeyVietnameseInputMethod")
 
 extern void saveSmartSwitchKeyData();
 
 extern int vLanguage;
-extern int vInputType;
 extern int vFreeMark;
-extern int vCodeTable;
 extern int vCheckSpelling;
 extern int vUseModernOrthography;
 extern int vQuickTelex;
@@ -81,8 +79,6 @@ extern int vRunWithWindows;
 extern int vSupportMetroApp;
 extern int vCreateDesktopShortcut;
 extern int vRunAsAdmin;
-extern int vCheckNewVersion;
-extern int vRememberCode;
 extern int vOtherLanguage;
 extern int vTempOffOpenKey;
 extern int vFixChromiumBrowser;

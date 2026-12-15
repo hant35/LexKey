@@ -19,8 +19,6 @@ extern bool convertToolToAllNonCaps;
 extern bool convertToolToCapsFirstLetter;
 extern bool convertToolToCapsEachWord;
 extern bool convertToolRemoveMark;
-extern Uint8 convertToolFromCode;
-extern Uint8 convertToolToCode;
 extern int convertToolHotKey;
 
 string convertUtil(const string& sourceString);

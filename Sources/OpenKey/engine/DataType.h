@@ -30,13 +30,6 @@ enum vKeyEventState {
     MouseUp
 };
 
-enum vKeyInputType {
-    vTelex = 0,
-    vVNI,
-    vSimpleTelex1,
-    vSimpleTelex2
-};
-
 typedef unsigned char Byte;
 typedef signed char Int8;
 typedef unsigned char Uint8;
@@ -131,23 +124,10 @@ struct vKeyHookState {
 //#define IS_MARK_KEY(keyCode) (keyCode == KEY_S || keyCode == KEY_F || keyCode == KEY_R || keyCode == KEY_J || keyCode == KEY_X)
 #define CHR(index) (Uint16)TypingWord[index]
 #define IS_SPECIALKEY(keyCode) \
-        (vInputType == vTelex ? \
-            keyCode == KEY_W || keyCode == KEY_E || keyCode == KEY_R || keyCode == KEY_O || keyCode == KEY_LEFT_BRACKET || \
-            keyCode == KEY_RIGHT_BRACKET || keyCode == KEY_A || keyCode == KEY_S || keyCode == KEY_D || keyCode == KEY_F || keyCode == KEY_J || \
-            keyCode == KEY_Z || keyCode == KEY_X || keyCode == KEY_W \
-        : (vInputType == vVNI ? \
-            keyCode == KEY_1 || keyCode == KEY_2 || keyCode == KEY_3 || keyCode == KEY_4 || \
-            keyCode == KEY_5 || keyCode == KEY_6 || keyCode == KEY_7 || keyCode == KEY_8 || keyCode == KEY_9 || keyCode == KEY_0 \
-        : (vInputType == vSimpleTelex1 ? \
-            keyCode == KEY_W || keyCode == KEY_E || keyCode == KEY_R || keyCode == KEY_O || keyCode == KEY_A || keyCode == KEY_S || \
-            keyCode == KEY_D || keyCode == KEY_F || keyCode == KEY_J ||   keyCode == KEY_Z || keyCode == KEY_X || keyCode == KEY_W \
-        : (vInputType == vSimpleTelex2 ? \
-            keyCode == KEY_W || keyCode == KEY_E || keyCode == KEY_R || keyCode == KEY_O || keyCode == KEY_A || keyCode == KEY_S || \
-            keyCode == KEY_D || keyCode == KEY_F || keyCode == KEY_J ||   keyCode == KEY_Z || keyCode == KEY_X || keyCode == KEY_W : false))))
+        (keyCode == KEY_W || keyCode == KEY_E || keyCode == KEY_R || keyCode == KEY_O || keyCode == KEY_LEFT_BRACKET || \
+         keyCode == KEY_RIGHT_BRACKET || keyCode == KEY_A || keyCode == KEY_S || keyCode == KEY_D || keyCode == KEY_F || keyCode == KEY_J || \
+         keyCode == KEY_Z || keyCode == KEY_X)
 
-//is VNI or Unicode compound...
-#define IS_DOUBLE_CODE(code) (code == 2 || code == 3)
-#define IS_VNI_CODE(code) (code == 2)
 #define IS_QUICK_TELEX_KEY(code) (_index > 0 && (code == KEY_C || code == KEY_G || code == KEY_K || code == KEY_N || code == KEY_Q || code == KEY_P || code == KEY_T) && \
                                     (Uint16)TypingWord[_index-1] == code)
 

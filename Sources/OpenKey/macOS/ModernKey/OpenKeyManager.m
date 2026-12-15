@@ -92,17 +92,39 @@ static CFRunLoopSourceRef runLoopSource;
     return YES;
 }
 
-+(NSArray*)getTableCodes {
-    return [[NSArray alloc] initWithObjects:
-            @"Unicode",
-            @"TCVN3 (ABC)",
-            @"VNI Windows",
-            @"Unicode tổ hợp",
-            @"Vietnamese Locale CP 1258", nil];
++(void)reenableEventTap {
+    if (_isInited && eventTap) {
+        CGEventTapEnable(eventTap, true);
+    }
 }
 
-+(NSString*)getBuildDate {
-    return [NSString stringWithUTF8String:__DATE__];
++(BOOL)ensureEventTapAlive {
+    if (!_isInited || !eventTap)
+        return NO;
+    if (!CFMachPortIsValid(eventTap)) {
+        //the port died (e.g. WindowServer restarted): build a new tap
+        [self stopEventTap];
+        [self initEventTap];
+        return YES;
+    }
+    if (!CGEventTapIsEnabled(eventTap)) {
+        CGEventTapEnable(eventTap, true);
+        return YES;
+    }
+    return NO;
+}
+
++(pid_t)secureInputPID {
+    CFDictionaryRef session = CGSessionCopyCurrentDictionary();
+    if (!session)
+        return 0;
+    pid_t pid = 0;
+    CFNumberRef value = (CFNumberRef)CFDictionaryGetValue(session, CFSTR("kCGSSessionSecureInputPID"));
+    if (value && CFGetTypeID(value) == CFNumberGetTypeID()) {
+        CFNumberGetValue(value, kCFNumberIntType, &pid);
+    }
+    CFRelease(session);
+    return pid;
 }
 
 #pragma mark -Convert feature
@@ -140,111 +162,12 @@ static CFRunLoopSourceRef runLoopSource;
         [alert beginSheetModalForWindow:window completionHandler:^(NSModalResponse returnCode) {
         }];
     } else {
+        //accessory app: bring the alert to the front
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+        [NSApp activateIgnoringOtherApps:YES];
+#pragma clang diagnostic pop
         [alert runModal];
     }
-}
-
-#pragma mark -AutoUpdate feature
-
-+(void)checkNewVersion:(NSWindow*)parent callbackFunc:(CheckNewVersionCallback) callback {
-    //load new version config
-    NSURLSession *aSession = [NSURLSession sessionWithConfiguration:[NSURLSessionConfiguration defaultSessionConfiguration]];
-    [[aSession dataTaskWithURL:[NSURL URLWithString:@"https://raw.githubusercontent.com/tuyenvm/OpenKey/master/version.json"] completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
-        if (((NSHTTPURLResponse *)response).statusCode == 200) {
-            if (data) {
-                if(NSClassFromString(@"NSJSONSerialization")) {
-                    NSError *error = nil;
-                    id object = [NSJSONSerialization
-                                 JSONObjectWithData:data
-                                 options:0
-                                 error:&error];
-                    
-                    if(error) {  }
-                    if([object isKindOfClass:[NSDictionary class]]) {
-                        NSDictionary *results = object;
-                        NSDictionary *ver = [results valueForKey:@"latestVersion"];
-                        NSString* versionCodeString = [ver valueForKey:@"versionCode"];
-                        int versionCode = (int)[versionCodeString integerValue];
-                        int currentVersionCode = (int)[((NSString*)[[NSBundle mainBundle] objectForInfoDictionaryKey: @"CFBundleVersion"]) integerValue];
-                        
-                        dispatch_async(dispatch_get_main_queue(), ^{
-                            if (callback != nil) {
-                                callback();
-                            }
-                            if (versionCode > currentVersionCode || callback != nil) {
-                                [self showUpdateMessage:parent needUpdating:versionCode > currentVersionCode newVersion:[ver valueForKey:@"versionName"]];
-                            }
-                        });
-                    }
-                    else {
-                        //oh my god
-                    }
-                }
-                else {
-                    //can not parse json
-                }
-            }
-        }
-    }] resume];
-}
-
-+(void)showUpdateMessage:(NSWindow*)parent needUpdating:(BOOL)needUpdating newVersion:(NSString*)versionString {
-    NSAlert *alert = [[NSAlert alloc] init];
-    [alert setMessageText:(needUpdating ? [NSString stringWithFormat:@"OpenKey Có phiên bản mới (%@), bạn có muốn cập nhật không?", versionString] : @"Bạn đang dùng phiên bản mới nhất!")];
-    [alert setInformativeText:(needUpdating ? @"Bấm 'Có' để cập nhật OpenKey." : @"")];
-    
-    if (!needUpdating) {
-        [alert addButtonWithTitle:@"OK"];
-    } else {
-        [alert addButtonWithTitle:@"Có"];
-        [alert addButtonWithTitle:@"Không"];
-    }
-    if (parent == nil) {
-        [alert.window makeKeyAndOrderFront:nil];
-        [alert.window setLevel:NSStatusWindowLevel];
-        NSModalResponse res = [alert runModal];
-        if (res == 1000 && needUpdating) {
-            [self launchUpdateHelper];
-        }
-    } else {
-        [alert beginSheetModalForWindow:parent completionHandler:^(NSModalResponse returnCode) {
-            if (returnCode == 1000 && needUpdating) {
-                [self launchUpdateHelper];
-            }
-        }];
-    }
-}
-
-+(void)launchUpdateHelper {
-    //check update app has exist or not
-    NSError *copyError = nil;
-    NSString* target = [NSString stringWithFormat:@"%@/OpenKeyUpdate.app", [self getApplicationSupportFolder]];
-    [[NSFileManager defaultManager] removeItemAtPath:target error:&copyError];
-    if (![[NSFileManager defaultManager] fileExistsAtPath:target]) {
-        [[NSFileManager defaultManager] createDirectoryAtPath:[self getApplicationSupportFolder] withIntermediateDirectories:YES attributes:nil error:nil];
-        
-        if (![[NSFileManager defaultManager] copyItemAtPath:[self getUpdateBundlePath] toPath:target error:&copyError]) {
-            NSLog(@"Error on copy");
-        }
-    }
-    
-    NSWorkspace *workspace = [NSWorkspace sharedWorkspace];
-    NSURL *url = [NSURL fileURLWithPath:[workspace fullPathForApplication:target]];
-    NSError *error = nil;
-    NSArray *arguments = [NSArray arrayWithObjects: @"yeah", nil];
-    [workspace launchApplicationAtURL:url options:0 configuration:[NSDictionary dictionaryWithObject:arguments forKey:NSWorkspaceLaunchConfigurationArguments] error:&error];
-    
-    [NSApp terminate:0]; //exit main app
-}
-
-+(NSString*)getApplicationSupportFolder {
-    NSArray *paths = NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory, NSUserDomainMask, YES);
-    NSString *applicationSupportDirectory = [paths firstObject];
-    return [NSString stringWithFormat:@"%@/OpenKey", applicationSupportDirectory];
-}
-
-+(NSString*)getUpdateBundlePath {
-    NSString *currentpath = [[NSBundle mainBundle] bundlePath];
-    return [NSString stringWithFormat:@"%@/Contents/Library/LoginItems/OpenKeyUpdate.app", currentpath];
 }
 @end

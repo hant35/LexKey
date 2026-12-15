@@ -47,24 +47,11 @@
  */
 extern int vLanguage;
 
-/*
- * 0: Telex
- * 1: VNI
- */
-extern int vInputType;
-
 /**
  * 0: No
  * 1: Yes
  */
 extern int vFreeMark;
-
-/*
- * 0: Unicode
- * 1: TCVN3 (ABC)
- * 2: VNI-Windows
- */
-extern int vCodeTable;
 
 /*
  * first 8 bit: keycode
@@ -168,12 +155,6 @@ extern int vQuickStartConsonant;
  * k -> ch: bak -> bach,...
  */
 extern int vQuickEndConsonant;
-
-/**
- * 0: No; 1: Yes
- * Auto remember table code for each application
- */
-extern int vRememberCode;
 
 /**
  * 0: No; 1: Yes

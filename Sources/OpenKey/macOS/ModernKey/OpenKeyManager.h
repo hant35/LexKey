@@ -11,21 +11,21 @@
 
 #import <Cocoa/Cocoa.h>
 
-typedef void (^CheckNewVersionCallback)(void);
-
 @interface OpenKeyManager : NSObject
 +(BOOL)isInited;
 +(BOOL)initEventTap;
 +(BOOL)stopEventTap;
+/// Turns the event tap back on after macOS disabled it.
++(void)reenableEventTap;
+/// Repairs the event tap if macOS disabled or invalidated it. Returns YES if a repair was needed.
++(BOOL)ensureEventTapAlive;
+/// PID of the process holding Secure Event Input (no event tap gets keys while it is on), 0 if none.
++(pid_t)secureInputPID;
 
-+(NSArray*)getTableCodes;
 
-+(NSString*)getBuildDate;
 +(void)showMessage:(NSWindow*)window message:(NSString*)msg subMsg:(NSString*)subMsg;
 
 +(BOOL)quickConvert;
-
-+(void)checkNewVersion:(NSWindow*)parent callbackFunc:(CheckNewVersionCallback) callback;
 @end
 
 #endif /* OpenKeyManager_h */

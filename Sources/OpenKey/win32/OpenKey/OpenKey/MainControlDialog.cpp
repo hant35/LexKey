@@ -39,22 +39,6 @@ void MainControlDialog::initDialog() {
     wsprintfW(titleBuffer, title, OpenKeyHelper::getVersionString().c_str());
     SetWindowText(hDlg, titleBuffer);
 
-    //input type
-    comboBoxInputType = GetDlgItem(hDlg, IDC_COMBO_INPUT_TYPE);
-    vector<LPCTSTR>& inputType = OpenKeyManager::getInputType();
-    for (int i = 0; i < inputType.size(); i++) {
-        SendMessage(comboBoxInputType, CB_ADDSTRING, i, reinterpret_cast<LPARAM>(inputType[i]));
-    }
-    createToolTip(comboBoxInputType, IDS_STRING_INPUT);
-
-    //code table
-    comboBoxTableCode = GetDlgItem(hDlg, IDC_COMBO_TABLE_CODE);
-    vector<LPCTSTR>& tableCode = OpenKeyManager::getTableCode();
-    for (int i = 0; i < tableCode.size(); i++) {
-        SendMessage(comboBoxTableCode, CB_ADDSTRING, i, reinterpret_cast<LPARAM>(tableCode[i]));
-    }
-    createToolTip(comboBoxTableCode, IDS_STRING_CODE);
-
     //init tabview
     hTab = GetDlgItem(hDlg, IDC_TAB_CONTROL);
     TCITEM tci = { 0 };
@@ -65,8 +49,6 @@ void MainControlDialog::initDialog() {
     TabCtrl_InsertItem(hTab, 1, &tci);
     tci.pszText = (LPWSTR)_T("Hệ thống");
     TabCtrl_InsertItem(hTab, 2, &tci);
-    tci.pszText = (LPWSTR)_T("Thông tin");
-    TabCtrl_InsertItem(hTab, 3, &tci);
     RECT r;
     TabCtrl_GetItemRect(hTab, 0, &r);
     TabCtrl_SetItemSize(hTab, r.right - r.left, (r.bottom - r.top) * 1.428f);
@@ -75,7 +57,6 @@ void MainControlDialog::initDialog() {
     hTabPage1 = CreateDialogParam(hIns, MAKEINTRESOURCE(IDD_DIALOG_TAB_GENERAL), hDlg, tabPageEventProc, (LPARAM)this);
     hTabPage2 = CreateDialogParam(hIns, MAKEINTRESOURCE(IDD_DIALOG_TAB_MACRO), hDlg, tabPageEventProc, (LPARAM)this);
     hTabPage3 = CreateDialogParam(hIns, MAKEINTRESOURCE(IDD_DIALOG_TAB_SYSTEM), hDlg, tabPageEventProc, (LPARAM)this);
-    hTabPage4 = CreateDialogParam(hIns, MAKEINTRESOURCE(IDD_DIALOG_TAB_INFO), hDlg, tabPageEventProc, (LPARAM)this);
     RECT rc;//find tab control's rectangle
     GetWindowRect(hTab, &rc);
     POINT offset = { 0 };
@@ -85,7 +66,6 @@ void MainControlDialog::initDialog() {
     SetWindowPos(hTabPage1, 0, rc.left + 1, rc.top + 3, rc.right - rc.left - 5, rc.bottom - rc.top - 5, SWP_HIDEWINDOW);
     SetWindowPos(hTabPage2, 0, rc.left + 1, rc.top + 3, rc.right - rc.left - 5, rc.bottom - rc.top - 6, SWP_HIDEWINDOW);
     SetWindowPos(hTabPage3, 0, rc.left + 1, rc.top + 3, rc.right - rc.left - 5, rc.bottom - rc.top - 6, SWP_HIDEWINDOW);
-    SetWindowPos(hTabPage4, 0, rc.left + 1, rc.top + 3, rc.right - rc.left - 5, rc.bottom - rc.top - 6, SWP_HIDEWINDOW);
     onTabIndexChanged();
 
     checkCtrl = GetDlgItem(hDlg, IDC_CHECK_SWITCH_KEY_CTRL);
@@ -138,9 +118,6 @@ void MainControlDialog::initDialog() {
     checkCapsFirstChar = GetDlgItem(hTabPage1, IDC_CHECK_CAPS_FIRST_CHAR);
     createToolTip(checkCapsFirstChar, IDS_STRING_CAPS_FIRST_CHAR);
 
-    checkRememberTableCode = GetDlgItem(hTabPage1, IDC_CHECK_SMART_SWITCH_CODE);
-    createToolTip(checkRememberTableCode, IDS_STRING_REMEMBER_TABLE_CODE);
-
     checkAllowOtherLanguages = GetDlgItem(hTabPage1, IDC_CHECK_OTHER_LANGUAGES);
     createToolTip(checkAllowOtherLanguages, IDS_STRING_OTHER_LANGUAGES);
 
@@ -167,7 +144,6 @@ void MainControlDialog::initDialog() {
     checkMacroAutoCaps = GetDlgItem(hTabPage2, IDC_CHECK_AUTO_CAPS);
     createToolTip(checkMacroAutoCaps, IDS_STRING_MACRO_AUTO_CAP);
 
-    hUpdateButton = GetDlgItem(hDlg, IDC_BUTTON_CHECK_UPDATE);
 
     /*------------end tab 2----------------*/
 
@@ -185,9 +161,6 @@ void MainControlDialog::initDialog() {
 
     checkRunAsAdmin = GetDlgItem(hTabPage3, IDC_CHECK_RUN_AS_ADMIN);
     createToolTip(checkRunAsAdmin, IDS_STRING_RUN_AS_ADMIN);
-
-    checkCheckNewVersion = GetDlgItem(hTabPage3, IDC_CHECK_CHECK_UPDATE);
-    createToolTip(checkCheckNewVersion, IDS_STRING_CHECK_UPDATE);
 
     checkSupportMetroApp = GetDlgItem(hTabPage3, IDC_CHECK_SUPPORT_METRO_APP);
     createToolTip(checkSupportMetroApp, IDS_STRING_SUPPORT_METRO);
@@ -225,7 +198,7 @@ INT_PTR MainControlDialog::eventProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM
             int msgboxID = MessageBox(
                 hDlg,
                 _T("Bạn có chắc chắn muốn thiết lập lại cài đặt gốc?"),
-                _T("OpenKey"),
+                _T("LexKey"),
                 MB_ICONEXCLAMATION | MB_YESNO
             );
             if (msgboxID == IDYES) {
@@ -236,17 +209,8 @@ INT_PTR MainControlDialog::eventProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM
         case IDC_BUTTON_MACRO_TABLE:
             AppDelegate::getInstance()->onMacroTable();
             break;
-        case IDC_BUTTON_CHECK_UPDATE:
-            onUpdateButton();
-            break;
-        case IDC_BUTTON_GO_SOURCE_CODE:
-            ShellExecute(NULL, _T("open"), _T("https://github.com/tuyenvm/OpenKey"), NULL, NULL, SW_SHOWNORMAL);
-            break;
         default:
-            if (HIWORD(wParam) == CBN_SELCHANGE) {
-                this->onComboBoxSelected((HWND)lParam, LOWORD(wParam));
-            }
-            else if (HIWORD(wParam) == BN_CLICKED) {
+            if (HIWORD(wParam) == BN_CLICKED) {
                 this->onCheckboxClicked((HWND)lParam);
             }
             else if (HIWORD(wParam) == EN_CHANGE) {
@@ -265,17 +229,6 @@ INT_PTR MainControlDialog::eventProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM
         case TCN_SELCHANGE:
             onTabIndexChanged();
             break;
-        case NM_CLICK:
-        case NM_RETURN: {
-            PNMLINK link = (PNMLINK)lParam;
-            if (link->hdr.idFrom == IDC_SYSLINK_HOME_PAGE)
-                ShellExecute(NULL, _T("open"), _T("http://open-key.org"), NULL, NULL, SW_SHOWNORMAL);
-            else if (link->hdr.idFrom == IDC_SYSLINK_FANPAGE)
-                ShellExecute(NULL, _T("open"), _T("https://www.facebook.com/OpenKeyVN"), NULL, NULL, SW_SHOWNORMAL);
-            else if (link->hdr.idFrom == IDC_SYSLINK_AUTHOR_EMAIL)
-                ShellExecute(NULL, _T("open"), _T("mailto:maivutuyen.91@gmail.com"), NULL, NULL, SW_SHOWNORMAL);
-            break;
-        }
         }
         break;
     }
@@ -324,9 +277,6 @@ INT_PTR MainControlDialog::tabPageEventProc(HWND hDlg, UINT uMsg, WPARAM wParam,
 }
 
 void MainControlDialog::fillData() {
-    SendMessage(comboBoxInputType, CB_SETCURSEL, vInputType, 0);
-    SendMessage(comboBoxTableCode, CB_SETCURSEL, vCodeTable, 0);
-
     SendMessage(checkCtrl, BM_SETCHECK, HAS_CONTROL(vSwitchKeyStatus) ? 1 : 0, 0);
     SendMessage(checkAlt, BM_SETCHECK, HAS_OPTION(vSwitchKeyStatus) ? 1 : 0, 0);
     SendMessage(checkWin, BM_SETCHECK, HAS_COMMAND(vSwitchKeyStatus) ? 1 : 0, 0);
@@ -348,7 +298,6 @@ void MainControlDialog::fillData() {
     SendMessage(checkTempOffSpelling, BM_SETCHECK, vTempOffSpelling ? 1 : 0, 0);
     SendMessage(checkQuickStartConsonant, BM_SETCHECK, vQuickStartConsonant ? 1 : 0, 0);
     SendMessage(checkQuickEndConsonant, BM_SETCHECK, vQuickEndConsonant ? 1 : 0, 0);
-    SendMessage(checkRememberTableCode, BM_SETCHECK, vRememberCode ? 1 : 0, 0);
     SendMessage(checkAllowOtherLanguages, BM_SETCHECK, vOtherLanguage ? 1 : 0, 0);
     SendMessage(checkTempOffOpenKey, BM_SETCHECK, vTempOffOpenKey ? 1 : 0, 0);
 
@@ -362,7 +311,6 @@ void MainControlDialog::fillData() {
     SendMessage(checkSupportMetroApp, BM_SETCHECK, vSupportMetroApp ? 1 : 0, 0);
     SendMessage(checkCreateDesktopShortcut, BM_SETCHECK, vCreateDesktopShortcut ? 1 : 0, 0);
     SendMessage(checkRunAsAdmin, BM_SETCHECK, vRunAsAdmin ? 1 : 0, 0);
-    SendMessage(checkCheckNewVersion, BM_SETCHECK, vCheckNewVersion ? 1 : 0, 0);
     SendMessage(checkUseClipboard, BM_SETCHECK, vSendKeyStepByStep ? 0 : 1, 0);
     SendMessage(checkFixChromium, BM_SETCHECK, vFixChromiumBrowser ? 1 : 0, 0);
 
@@ -370,11 +318,6 @@ void MainControlDialog::fillData() {
     EnableWindow(checkAllowZWJF, vCheckSpelling);
     EnableWindow(checkTempOffSpelling, vCheckSpelling);
     EnableWindow(checkFixChromium, vFixRecommendBrowser);
-
-    //tab info
-    wchar_t buffer[256];
-    wsprintfW(buffer, _T("Phiên bản %s cho Windows - Ngày cập nhật: %s"), OpenKeyHelper::getVersionString().c_str(), _T(__DATE__));
-    SendDlgItemMessage(hTabPage4, IDC_STATIC_APP_VERSION_INFO, WM_SETTEXT, 0, LPARAM(buffer));
 }
 
 void MainControlDialog::setSwitchKey(const unsigned short& code) {
@@ -383,20 +326,6 @@ void MainControlDialog::setSwitchKey(const unsigned short& code) {
     vSwitchKeyStatus &= 0x00FFFFFF;
     vSwitchKeyStatus |= ((unsigned int)code << 24);
     APP_SET_DATA(vSwitchKeyStatus, vSwitchKeyStatus);
-}
-
-void MainControlDialog::onComboBoxSelected(const HWND& hCombobox, const int& comboboxId) {
-    if (hCombobox == comboBoxInputType) {
-        APP_SET_DATA(vInputType, (int)SendMessage(hCombobox, CB_GETCURSEL, 0, 0));
-    }
-    else if (hCombobox == comboBoxTableCode) {
-        APP_SET_DATA(vCodeTable, (int)SendMessage(hCombobox, CB_GETCURSEL, 0, 0));
-        if (vRememberCode) {
-            setAppInputMethodStatus(OpenKeyHelper::getFrontMostAppExecuteName(), vLanguage | (vCodeTable << 1));
-            saveSmartSwitchKeyData();
-        }
-    }
-    SystemTrayHelper::updateData();
 }
 
 void MainControlDialog::onCheckboxClicked(const HWND& hWnd) {
@@ -435,7 +364,7 @@ void MainControlDialog::onCheckboxClicked(const HWND& hWnd) {
         val = (int)SendMessage(checkVietnamese, BM_GETCHECK, 0, 0);
         APP_SET_DATA(vLanguage, val ? 1 : 0);
         if (vUseSmartSwitchKey) {
-            setAppInputMethodStatus(OpenKeyHelper::getFrontMostAppExecuteName(), vLanguage | (vCodeTable << 1));
+            setAppInputMethodStatus(OpenKeyHelper::getFrontMostAppExecuteName(), vLanguage);
             saveSmartSwitchKeyData();
         }
     }
@@ -443,7 +372,7 @@ void MainControlDialog::onCheckboxClicked(const HWND& hWnd) {
         val = (int)SendMessage(checkVietnamese, BM_GETCHECK, 0, 0);
         APP_SET_DATA(vLanguage, val ? 1 : 0);
         if (vUseSmartSwitchKey) {
-            setAppInputMethodStatus(OpenKeyHelper::getFrontMostAppExecuteName(), vLanguage | (vCodeTable << 1));
+            setAppInputMethodStatus(OpenKeyHelper::getFrontMostAppExecuteName(), vLanguage);
             saveSmartSwitchKeyData();
         }
     }
@@ -541,14 +470,6 @@ void MainControlDialog::onCheckboxClicked(const HWND& hWnd) {
         APP_SET_DATA(vRunAsAdmin, val ? 1 : 0);
         requestRestartAsAdmin();
     }
-    else if (hWnd == checkCheckNewVersion) {
-        val = (int)SendMessage(hWnd, BM_GETCHECK, 0, 0);
-        APP_SET_DATA(vCheckNewVersion, val ? 1 : 0);
-    }
-    else if (hWnd == checkRememberTableCode) {
-        val = (int)SendMessage(hWnd, BM_GETCHECK, 0, 0);
-        APP_SET_DATA(vRememberCode, val ? 1 : 0);
-    }
     else if (hWnd == checkAllowOtherLanguages) {
         val = (int)SendMessage(hWnd, BM_GETCHECK, 0, 0);
         APP_SET_DATA(vOtherLanguage, val ? 1 : 0);
@@ -597,39 +518,6 @@ void MainControlDialog::onTabIndexChanged() {
     ShowWindow(hTabPage1, (index == 0) ? SW_SHOW : SW_HIDE);
     ShowWindow(hTabPage2, (index == 1) ? SW_SHOW : SW_HIDE);
     ShowWindow(hTabPage3, (index == 2) ? SW_SHOW : SW_HIDE);
-    ShowWindow(hTabPage4, (index == 3) ? SW_SHOW : SW_HIDE);
-}
-
-void MainControlDialog::onUpdateButton() {
-    EnableWindow(hUpdateButton, false);
-    string newVersion;
-    if (OpenKeyManager::checkUpdate(newVersion)) {
-        WCHAR msg[256];
-        wsprintf(msg,
-            TEXT("OpenKey Có phiên bản mới (%s), bạn có muốn cập nhật không?"),
-            utf8ToWideString(newVersion).c_str());
-
-        int msgboxID = MessageBox(
-            hDlg,
-            msg,
-            _T("OpenKey Update"),
-            MB_ICONEXCLAMATION | MB_YESNO
-        );
-        if (msgboxID == IDYES) {
-            //Call OpenKeyUpdate
-            WCHAR path[MAX_PATH];
-            GetCurrentDirectory(MAX_PATH, path);
-            wsprintf(path, TEXT("%s\\OpenKeyUpdate.exe"), path);
-            ShellExecute(0, L"", path, 0, 0, SW_SHOWNORMAL);
-
-            AppDelegate::getInstance()->onOpenKeyExit();
-        }
-
-    }
-    else {
-        MessageBox(hDlg, _T("Bạn đang dùng phiên bản mới nhất!"), _T("OpenKey Update"), MB_OK);
-    }
-    EnableWindow(hUpdateButton, true);
 }
 
 void MainControlDialog::requestRestartAsAdmin() {
@@ -637,8 +525,8 @@ void MainControlDialog::requestRestartAsAdmin() {
     if (vRunAsAdmin && !IsUserAnAdmin()) {
         int msgboxID = MessageBox(
             hDlg,
-            _T("Bạn cần phải khởi động lại OpenKey để kích hoạt chế độ Admin!\nBạn có muốn khởi động lại OpenKey không?"),
-            _T("OpenKey"),
+            _T("Bạn cần phải khởi động lại LexKey để kích hoạt chế độ Admin!\nBạn có muốn khởi động lại LexKey không?"),
+            _T("LexKey"),
             MB_ICONEXCLAMATION | MB_YESNO
         );
         if (msgboxID == IDYES) {

@@ -38,17 +38,11 @@ INT_PTR ConvertToolDialog::eventProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM
 		case IDBUTTON_OK:
 			AppDelegate::getInstance()->closeDialog(this);
 			break;
-		case IDC_BUTTON_CONVERT_SWITCH:
-			onSwitchButton();
-			break;
 		case IDC_BUTTON_CONVERT_BUTTON:
 			onConvertButton();
 			break;
 		default:
-			if (HIWORD(wParam) == CBN_SELCHANGE) {
-				this->onComboBoxSelected((HWND)lParam, LOWORD(wParam));
-			}
-			else if (HIWORD(wParam) == BN_CLICKED) {
+			if (HIWORD(wParam) == BN_CLICKED) {
 				this->onCheckboxClicked((HWND)lParam);
 			}
 			else if (HIWORD(wParam) == EN_CHANGE) {
@@ -69,16 +63,6 @@ INT_PTR ConvertToolDialog::eventProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM
 void ConvertToolDialog::initDialog() {
 	//dialog icon
 	SET_DIALOG_ICON(IDI_APP_ICON);
-
-	//code table
-	comboboxSource = GetDlgItem(hDlg, IDC_COMBO_TABLE_CODE_SRC);
-	comboboxDest = GetDlgItem(hDlg, IDC_COMBO_TABLE_CODE_DST);
-
-	vector<LPCTSTR>& tableCode = OpenKeyManager::getTableCode();
-	for (int i = 0; i < tableCode.size(); i++) {
-		SendMessage(comboboxSource, CB_ADDSTRING, i, reinterpret_cast<LPARAM>(tableCode[i]));
-		SendMessage(comboboxDest, CB_ADDSTRING, i, reinterpret_cast<LPARAM>(tableCode[i]));
-	}
 
 	checkAllCaps = GetDlgItem(hDlg, IDC_CHECK_All_CAPS);
 	checkNonAllCaps = GetDlgItem(hDlg, IDC_CHECK_NON_ALL_CAPS);
@@ -102,9 +86,6 @@ void ConvertToolDialog::initDialog() {
 }
 
 void ConvertToolDialog::fillData() {
-	SendMessage(comboboxSource, CB_SETCURSEL, convertToolFromCode, 0);
-	SendMessage(comboboxDest, CB_SETCURSEL, convertToolToCode, 0);
-
 	SendMessage(checkAllCaps, BM_SETCHECK, convertToolToAllCaps ? 1 : 0, 0);
 	SendMessage(checkNonAllCaps, BM_SETCHECK, convertToolToAllNonCaps ? 1 : 0, 0);
 	SendMessage(checkRemoveMark, BM_SETCHECK, convertToolRemoveMark ? 1 : 0, 0);
@@ -148,14 +129,6 @@ void ConvertToolDialog::setLogic(const HWND & exceptWnd) {
 	if (exceptWnd != checkCapsFirstLetter) {
 		SendMessage(checkCapsFirstLetter, BM_SETCHECK, 0, 0);
 		APP_SET_DATA(convertToolToCapsFirstLetter, 0);
-	}
-}
-
-void ConvertToolDialog::onComboBoxSelected(const HWND & hCombobox, const int & comboboxId) {
-	if (hCombobox == comboboxSource) {
-		APP_SET_DATA(convertToolFromCode, (int)SendMessage(hCombobox, CB_GETCURSEL, 0, 0));
-	} else if (hCombobox == comboboxDest) {
-		APP_SET_DATA(convertToolToCode, (int)SendMessage(hCombobox, CB_GETCURSEL, 0, 0));
 	}
 }
 
@@ -228,20 +201,13 @@ void ConvertToolDialog::onCharacter(const HWND& hWnd, const UINT16 & keyCode) {
 	}
 }
 
-void ConvertToolDialog::onSwitchButton() {
-	int temp = convertToolFromCode;
-	APP_SET_DATA(convertToolFromCode, convertToolToCode);
-	APP_SET_DATA(convertToolToCode, temp);
-	fillData();
-}
-
 void ConvertToolDialog::onConvertButton() {
 	if (OpenKeyHelper::quickConvert()) {
 		//alert when complete
 		if (!convertToolDontAlertWhenCompleted) {
 			TCHAR msg[256];
 			LoadString(hInstance, IDS_STRING_CONVERT_COMPLETED, msg, 256);
-			MessageBox(this->hDlg, msg, _T("OpenKey"), MB_OK);
+			MessageBox(this->hDlg, msg, _T("LexKey"), MB_OK);
 		}
 	}
 }

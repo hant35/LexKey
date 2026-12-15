@@ -58,11 +58,6 @@ bool addMacro(const string& macroText, const string& macroContent);
 bool deleteMacro(const string& macroText);
 
 /**
- * When table code changed, we have to call this function to reload all macroContentCode
- */
-void onTableCodeChange();
-
-/**
  * Save all macro data to disk
  */
 void saveToFile(const string& path);

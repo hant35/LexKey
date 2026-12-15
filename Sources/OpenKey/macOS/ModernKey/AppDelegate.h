@@ -7,9 +7,8 @@
 //
 
 #import <Cocoa/Cocoa.h>
-#import "ViewController.h"
 
-#define OPENKEY_BUNDLE @"com.tuyenmai.openkey"
+#define OPENKEY_BUNDLE @"vn.hana.lexkey"
 
 @interface AppDelegate : NSObject <NSApplicationDelegate>
 
@@ -18,8 +17,6 @@
 
 -(void)askPermission;
 
--(void)onInputTypeSelectedIndex:(int)index;
--(void)onCodeTableChanged:(int)index;
 
 -(void)setRunOnStartup:(BOOL)val;
 -(void)loadDefaultConfig;
@@ -27,8 +24,11 @@
 -(void)setGrayIcon:(BOOL)val;
 
 -(void)onMacroSelected;
+-(void)onControlPanelSelected;
+-(void)onConvertTool;
 -(void)onQuickConvert;
 -(void)setQuickConvertString;
+-(void)refreshStatusMenu;
 
 -(void)showIconOnDock:(BOOL)val;
 @end

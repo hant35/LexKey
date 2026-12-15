@@ -17,9 +17,7 @@ static AppDelegate* _instance;
 
 //see document in Engine.h
 int vLanguage = 1;
-int vInputType = 0;
 int vFreeMark = 0;
-int vCodeTable = 0;
 int vCheckSpelling = 1;
 int vUseModernOrthography = 1;
 int vQuickTelex = 0;
@@ -38,7 +36,6 @@ int vAllowConsonantZFWJ = 0;
 int vQuickStartConsonant = 0;
 int vQuickEndConsonant = 0;
 int vOtherLanguage = 1;
-int vRememberCode = 1;
 int vTempOffOpenKey = 0;
 
 int vUseGrayIcon = 0;
@@ -48,41 +45,13 @@ int vRunWithWindows = 1;
 int vSupportMetroApp = 1;
 int vCreateDesktopShortcut = 0;
 int vRunAsAdmin = 0;
-int vCheckNewVersion = 0;
 //beta feature
 int vFixChromiumBrowser = 0; //new on version 2.0
 
 bool AppDelegate::isDialogMsg(MSG & msg) const {
 	return (mainDialog != NULL && IsDialogMessage(mainDialog->getHwnd(), &msg)) ||
 		(macroDialog != NULL && IsDialogMessage(macroDialog->getHwnd(), &msg)) || 
-		(convertDialog != NULL && IsDialogMessage(convertDialog->getHwnd(), &msg)) || 
-		(aboutDialog != NULL && IsDialogMessage(aboutDialog->getHwnd(), &msg));
-}
-
-void AppDelegate::checkUpdate() {
-	string newVersion;
-	if (OpenKeyManager::checkUpdate(newVersion)) {
-		WCHAR msg[256];
-		wsprintf(msg,
-			TEXT("OpenKey Có phiên bản mới (%s), bạn có muốn cập nhật không?"),
-			utf8ToWideString(newVersion).c_str());
-
-		int msgboxID = MessageBox(
-			0,
-			msg,
-			_T("OpenKey Update"),
-			MB_ICONEXCLAMATION | MB_YESNO
-		);
-		if (msgboxID == IDYES) {
-			//Call OpenKeyUpdate
-			WCHAR path[MAX_PATH];
-			GetCurrentDirectory(MAX_PATH, path);
-			wsprintf(path, TEXT("%s\\OpenKeyUpdate.exe"), path);
-			ShellExecute(0, L"", path, 0, 0, SW_SHOWNORMAL);
-			AppDelegate::getInstance()->onOpenKeyExit();
-		}
-
-	}
+		(convertDialog != NULL && IsDialogMessage(convertDialog->getHwnd(), &msg));
 }
 
 AppDelegate::AppDelegate() {
@@ -117,10 +86,6 @@ int AppDelegate::run(HINSTANCE hInstance) {
 		createMainDialog();
 	MessageBeep(MB_OK);
 
-	//check update
-	if (vCheckNewVersion)
-		checkUpdate();
-
 	MSG msg;
 	// Main message loop:
 	while (GetMessage(&msg, nullptr, 0, 0))	{
@@ -149,9 +114,6 @@ void AppDelegate::closeDialog(BaseDialog * dialog) {
 	if (mainDialog == dialog) {
 		delete mainDialog;
 		mainDialog = NULL;
-	} else if (aboutDialog == dialog) {
-		delete aboutDialog;
-		aboutDialog = NULL;
 	} else if (macroDialog == dialog) {
 		delete macroDialog;
 		macroDialog = NULL;
@@ -171,9 +133,7 @@ void AppDelegate::onInputMethodChangedFromHotKey() {
 
 void AppDelegate::onDefaultConfig() {
 	APP_SET_DATA(vLanguage, 1);
-	APP_SET_DATA(vInputType, 0);
 	vFreeMark = 0;
-	APP_SET_DATA(vCodeTable, 0);
 	APP_SET_DATA(vCheckSpelling, 1);
 	APP_SET_DATA(vUseModernOrthography, 0);
 	APP_SET_DATA(vQuickTelex, 0);
@@ -193,7 +153,6 @@ void AppDelegate::onDefaultConfig() {
 	APP_SET_DATA(vRunWithWindows, 1);
 
 	APP_SET_DATA(vSupportMetroApp, 1);
-	APP_SET_DATA(vRememberCode, 1);
 	APP_SET_DATA(vOtherLanguage, 1);
 	APP_SET_DATA(vTempOffOpenKey, 0);
 	APP_SET_DATA(vFixChromiumBrowser, 0);
@@ -212,7 +171,7 @@ void AppDelegate::onToggleVietnamese() {
 	
 	if (vUseSmartSwitchKey) {
 		string& exe = OpenKeyHelper::getLastAppExecuteName();
-		setAppInputMethodStatus(exe, vLanguage | (vCodeTable << 1));
+		setAppInputMethodStatus(exe, vLanguage);
 		saveSmartSwitchKeyData();
 	}
 }
@@ -263,40 +222,13 @@ void AppDelegate::onQuickConvert() {
 		if (!convertToolDontAlertWhenCompleted) {
 			TCHAR msg[256];
 			LoadString(hInstance, IDS_STRING_CONVERT_COMPLETED, msg, 256);
-			MessageBox(NULL, msg, _T("OpenKey"), MB_OK);
+			MessageBox(NULL, msg, _T("LexKey"), MB_OK);
 		}
-	}
-}
-
-void AppDelegate::onInputType(const int & type) {
-	APP_SET_DATA(vInputType, type);
-	if (mainDialog) {
-		mainDialog->fillData();
-	}
-}
-
-void AppDelegate::onTableCode(const int & code) {
-	APP_SET_DATA(vCodeTable, code);
-	if (mainDialog) {
-		mainDialog->fillData();
-	}
-	if (vRememberCode) {
-		setAppInputMethodStatus(OpenKeyHelper::getFrontMostAppExecuteName(), vLanguage | (vCodeTable << 1));
-		saveSmartSwitchKeyData();
 	}
 }
 
 void AppDelegate::onControlPanel() {
 	createMainDialog();
-}
-
-void AppDelegate::onOpenKeyAbout() {
-	if (aboutDialog == NULL) {
-		aboutDialog = new AboutDialog(hInstance, IDD_ABOUTBOX);
-		aboutDialog->show();
-	} else {
-		aboutDialog->bringOnTop();
-	}
 }
 
 void AppDelegate::onOpenKeyExit() {

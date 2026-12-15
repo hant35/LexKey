@@ -44,17 +44,15 @@ static HWINEVENTHOOK hSystemEvent;
 static KBDLLHOOKSTRUCT* keyboardData;
 static MSLLHOOKSTRUCT* mouseData;
 static vKeyHookState* pData;
-static vector<Uint16> _syncKey;
 static Uint32 _flag = 0, _lastFlag = 0, _privateFlag;
 static bool _flagChanged = false, _isFlagKey;
 static Uint16 _keycode;
-static Uint16 _newChar, _newCharHi;
+static Uint16 _newChar;
 
 static vector<Uint16> _newCharString;
 static Uint16 _newCharSize;
 static bool _willSendControlKey = false;
 
-static Uint16 _uniChar[2];
 static int _i, _j, _k;
 static Uint32 _tempChar;
 
@@ -79,9 +77,7 @@ void OpenKeyFree() {
 
 void OpenKeyInit() {
 	APP_GET_DATA(vLanguage, 1);
-	APP_GET_DATA(vInputType, 0);
 	vFreeMark = 0;
-	APP_GET_DATA(vCodeTable, 0);
 	APP_GET_DATA(vCheckSpelling, 1);
 	APP_GET_DATA(vUseModernOrthography, 0);
 	APP_GET_DATA(vQuickTelex, 0);
@@ -105,8 +101,6 @@ void OpenKeyInit() {
 	APP_GET_DATA(vSupportMetroApp, 0);
 	APP_GET_DATA(vRunAsAdmin, 0);
 	APP_GET_DATA(vCreateDesktopShortcut, 0);
-	APP_GET_DATA(vCheckNewVersion, 0);
-	APP_GET_DATA(vRememberCode, 1);
 	APP_GET_DATA(vOtherLanguage, 1);
 	APP_GET_DATA(vTempOffOpenKey, 0);
 	APP_GET_DATA(vFixChromiumBrowser, 0);
@@ -118,8 +112,6 @@ void OpenKeyInit() {
 	APP_GET_DATA(convertToolToCapsFirstLetter, 0);
 	APP_GET_DATA(convertToolToCapsEachWord, 0);
 	APP_GET_DATA(convertToolRemoveMark, 0);
-	APP_GET_DATA(convertToolFromCode, 0);
-	APP_GET_DATA(convertToolToCode, 0);
 	APP_GET_DATA(convertToolHotKey, EMPTY_HOTKEY);
 	if (convertToolHotKey == 0) {
 		convertToolHotKey = EMPTY_HOTKEY;
@@ -174,10 +166,6 @@ void saveSmartSwitchKeyData() {
 	OpenKeyHelper::setRegBinary(_T("smartSwitchKey"), savedSmartSwitchKeyData.data(), (int)savedSmartSwitchKeyData.size());
 }
 
-static void InsertKeyLength(const Uint8& len) {
-	_syncKey.push_back(len);
-}
-
 static inline void prepareKeyEvent(INPUT& input, const Uint16& keycode, const bool& isPress, const DWORD& flag=0) {
 	input.type = INPUT_KEYBOARD;
 	input.ki.dwFlags = isPress ? flag : flag|KEYEVENTF_KEYUP;
@@ -211,9 +199,6 @@ static void SendCombineKey(const Uint16& key1, const Uint16& key2, const DWORD& 
 static void SendKeyCode(Uint32 data) {
 	_newChar = (Uint16)data;
 	if (!(data & CHAR_CODE_MASK)) {
-		if (IS_DOUBLE_CODE(vCodeTable)) //VNI
-			InsertKeyLength(1);
-
 		_newChar = keyCodeToCharacter(data);
 		if (_newChar == 0) {
 			_newChar = (Uint16)data;
@@ -226,43 +211,10 @@ static void SendKeyCode(Uint32 data) {
 			SendInput(2, keyEvent, sizeof(INPUT));
 		}
 	} else {
-		if (vCodeTable == 0) { //unicode 2 bytes code
-			prepareUnicodeEvent(keyEvent[0], _newChar, true);
-			prepareUnicodeEvent(keyEvent[1], _newChar, false);
-			SendInput(2, keyEvent, sizeof(INPUT));
-		} else if (vCodeTable == 1 || vCodeTable == 2 || vCodeTable == 4) { //others such as VNI Windows, TCVN3: 1 byte code
-			_newCharHi = HIBYTE(_newChar);
-			_newChar = LOBYTE(_newChar);
-
-			prepareUnicodeEvent(keyEvent[0], _newChar, true);
-			prepareUnicodeEvent(keyEvent[1], _newChar, false);
-			SendInput(2, keyEvent, sizeof(INPUT));
-
-			if (_newCharHi > 32) {
-				if (vCodeTable == 2) //VNI
-					InsertKeyLength(2);
-				prepareUnicodeEvent(keyEvent[0], _newCharHi, true);
-				prepareUnicodeEvent(keyEvent[1], _newCharHi, false);
-				SendInput(2, keyEvent, sizeof(INPUT));
-			} else {
-				if (vCodeTable == 2) //VNI
-					InsertKeyLength(1);
-			}
-		} else if (vCodeTable == 3) { //Unicode Compound
-			_newCharHi = (_newChar >> 13);
-			_newChar &= 0x1FFF;
-			_uniChar[0] = _newChar;
-			_uniChar[1] = _newCharHi > 0 ? (_unicodeCompoundMark[_newCharHi - 1]) : 0;
-			InsertKeyLength(_newCharHi > 0 ? 2 : 1);
-			prepareUnicodeEvent(keyEvent[0], _uniChar[0], true);
-			prepareUnicodeEvent(keyEvent[1], _uniChar[0], false);
-			SendInput(2, keyEvent, sizeof(INPUT));
-			if (_newCharHi > 0) {
-				prepareUnicodeEvent(keyEvent[0], _uniChar[1], true);
-				prepareUnicodeEvent(keyEvent[1], _uniChar[1], false);
-				SendInput(2, keyEvent, sizeof(INPUT));
-			}
-		}
+		//Unicode 2 bytes code
+		prepareUnicodeEvent(keyEvent[0], _newChar, true);
+		prepareUnicodeEvent(keyEvent[1], _newChar, false);
+		SendInput(2, keyEvent, sizeof(INPUT));
 	}
 }
 
@@ -272,25 +224,9 @@ static void SendBackspace() {
 		SendMessage(HWND_BROADCAST, WM_CHAR, VK_BACK, 0L);
 		SendMessage(HWND_BROADCAST, WM_CHAR, VK_BACK, 0L);
 	}
-	if (IS_DOUBLE_CODE(vCodeTable)) { //VNI or Unicode Compound
-		if (_syncKey.back() > 1) {
-			/*if (!(vCodeTable == 3 && containUnicodeCompoundApp(FRONT_APP))) {
-				SendInput(2, backspaceEvent, sizeof(INPUT));
-			}*/
-			SendInput(2, backspaceEvent, sizeof(INPUT));
-			if (vSupportMetroApp && OpenKeyHelper::getLastAppExecuteName().compare("ApplicationFrameHost.exe") == 0) {//Metro App
-				SendMessage(HWND_BROADCAST, WM_CHAR, VK_BACK, 0L);
-				SendMessage(HWND_BROADCAST, WM_CHAR, VK_BACK, 0L);
-			}
-		}
-		_syncKey.pop_back();
-	}
 }
 
 static void SendEmptyCharacter() {
-	if (IS_DOUBLE_CODE(vCodeTable)) //VNI or Unicode Compound
-		InsertKeyLength(1);
-
 	_newChar = 0x202F; //empty char
 
 	prepareUnicodeEvent(keyEvent[0], _newChar, true);
@@ -314,44 +250,10 @@ static void SendNewCharString(const bool& dataFromMacro = false) {
 			_tempChar = DYNA_DATA(dataFromMacro, _k);
 			if (_tempChar & PURE_CHARACTER_MASK) {
 				_newCharString[_j++] = _tempChar;
-				if (IS_DOUBLE_CODE(vCodeTable)) {
-					InsertKeyLength(1);
-				}
 			} else if (!(_tempChar & CHAR_CODE_MASK)) {
-				if (IS_DOUBLE_CODE(vCodeTable)) //VNI
-					InsertKeyLength(1);
 				_newCharString[_j++] = keyCodeToCharacter(_tempChar);
-			} else {
-				_newChar = _tempChar;
-				if (vCodeTable == 0) {  //unicode 2 bytes code
-					_newCharString[_j++] = _newChar;
-				} else if (vCodeTable == 1 || vCodeTable == 2 || vCodeTable == 4) { //others such as VNI Windows, TCVN3: 1 byte code
-					_newCharHi = HIBYTE(_newChar);
-					_newChar = LOBYTE(_newChar);
-					_newCharString[_j++] = _newChar;
-
-					if (_newCharHi > 32) {
-						if (vCodeTable == 2) //VNI
-							InsertKeyLength(2);
-						_newCharString[_j++] = _newCharHi;
-						_newCharSize++;
-					}
-					else {
-						if (vCodeTable == 2) //VNI
-							InsertKeyLength(1);
-					}
-				} else if (vCodeTable == 3) { //Unicode Compound
-					_newCharHi = (_newChar >> 13);
-					_newChar &= 0x1FFF;
-
-					InsertKeyLength(_newCharHi > 0 ? 2 : 1);
-					_newCharString[_j++] = _newChar;
-					if (_newCharHi > 0) {
-						_newCharSize++;
-						_newCharString[_j++] = _unicodeCompoundMark[_newCharHi - 1];
-					}
-
-				}
+			} else { //Unicode 2 bytes code
+				_newCharString[_j++] = (Uint16)_tempChar;
 			}
 		}//end for
 	}
@@ -407,7 +309,7 @@ void switchLanguage() {
 		MessageBeep(MB_OK);
 	AppDelegate::getInstance()->onInputMethodChangedFromHotKey();
 	if (vUseSmartSwitchKey) {
-		setAppInputMethodStatus(OpenKeyHelper::getFrontMostAppExecuteName(), vLanguage | (vCodeTable << 1));
+		setAppInputMethodStatus(OpenKeyHelper::getFrontMostAppExecuteName(), vLanguage);
 		saveSmartSwitchKeyData();
 	}
 	startNewSession();
@@ -420,9 +322,6 @@ static void SendPureCharacter(const Uint16& ch) {
 		prepareUnicodeEvent(keyEvent[0], ch, true);
 		prepareUnicodeEvent(keyEvent[1], ch, false);
 		SendInput(2, keyEvent, sizeof(INPUT));
-		if (IS_DOUBLE_CODE(vCodeTable)) {
-			InsertKeyLength(1);
-		}
 	}
 }
 
@@ -586,21 +485,6 @@ LRESULT CALLBACK keyboardHookProcess(int nCode, WPARAM wParam, LPARAM lParam) {
 						(_flag & MASK_SHIFT && _flag & MASK_CAPITAL) ? 0 : (_flag & MASK_SHIFT ? 1 : (_flag & MASK_CAPITAL ? 2 : 0)),
 						OTHER_CONTROL_KEY);
 		if (pData->code == vDoNothing) { //do nothing
-			if (IS_DOUBLE_CODE(vCodeTable)) { //VNI
-				if (pData->extCode == 1) { //break key
-					_syncKey.clear();
-				} else if (pData->extCode == 2) { //delete key
-					if (_syncKey.size() > 0) {
-						if (_syncKey.back() > 1 && (vCodeTable == 2 || vCodeTable == 3)) {
-							//send one more backspace
-							SendInput(2, backspaceEvent, sizeof(INPUT));
-						}
-						_syncKey.pop_back();
-					}
-				} else if (pData->extCode == 3) { //normal key
-					InsertKeyLength(1);
-				}
-			}
 			return CallNextHookEx(hKeyboardHook, nCode, wParam, lParam);
 		} else if (pData->code == vWillProcess || pData->code == vRestore || pData->code == vRestoreAndStartNewSession) { //handle result signal
 			//fix autocomplete
@@ -663,9 +547,6 @@ LRESULT CALLBACK mouseHookProcess(int nCode, WPARAM wParam, LPARAM lParam) {
 	case WM_NCXBUTTONUP:
 		//send event signal to Engine
 		vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0);
-		if (IS_DOUBLE_CODE(vCodeTable)) { //VNI
-			_syncKey.clear();
-		}
 		break;
 	}
 	return CallNextHookEx(hMouseHook, nCode, wParam, lParam);
@@ -673,28 +554,21 @@ LRESULT CALLBACK mouseHookProcess(int nCode, WPARAM wParam, LPARAM lParam) {
 
 VOID CALLBACK winEventProcCallback(HWINEVENTHOOK hWinEventHook, DWORD dwEvent, HWND hwnd, LONG idObject, LONG idChild, DWORD dwEventThread, DWORD dwmsEventTime) {
 	//smart switch key
-	if (vUseSmartSwitchKey || vRememberCode) {
+	{
 		string& exe = OpenKeyHelper::getFrontMostAppExecuteName();
 		if (exe.compare("explorer.exe") == 0) //dont apply with windows explorer
 			return;
-		_languageTemp = getAppInputMethodStatus(exe, vLanguage | (vCodeTable << 1));
+		_languageTemp = getAppInputMethodStatus(exe, vLanguage);
 		vTempOffEngine(false);
 		if (vUseSmartSwitchKey && (_languageTemp & 0x01) != vLanguage) {
 			if (_languageTemp != -1) {
-				vLanguage = _languageTemp;
+				vLanguage = _languageTemp & 0x01;
 				AppDelegate::getInstance()->onInputMethodChangedFromHotKey();
 			} else {
 				saveSmartSwitchKeyData();
 			}
 		}
 		startNewSession();
-		if (vRememberCode && (_languageTemp >> 1) != vCodeTable) { //for remember table code feature
-			if (_languageTemp != -1) {
-				AppDelegate::getInstance()->onTableCode(_languageTemp >> 1);
-			} else {
-				saveSmartSwitchKeyData();
-			}
-		}
 		if (vSupportMetroApp && exe.compare("ApplicationFrameHost.exe") == 0) {//Metro App
 			SendMessage(HWND_BROADCAST, WM_CHAR, VK_BACK, 0L);
 			SendMessage(HWND_BROADCAST, WM_CHAR, VK_BACK, 0L);

@@ -62,22 +62,6 @@ BEGIN
     BEGIN
         MENUITEM "E&xit",                       IDM_EXIT
     END
-    POPUP "&Help"
-    BEGIN
-        MENUITEM "&About ...",                  IDM_ABOUT
-    END
-END
-
-
-/////////////////////////////////////////////////////////////////////////////
-//
-// Accelerator
-//
-
-IDC_OPENKEY ACCELERATORS
-BEGIN
-    "?",            IDM_ABOUT,              ASCII,  ALT
-    "/",            IDM_ABOUT,              ASCII,  ALT
 END
 
 
@@ -86,39 +70,17 @@ END
 // Dialog
 //
 
-IDD_ABOUTBOX DIALOGEX 0, 0, 287, 157
+IDD_DIALOG_MAIN DIALOGEX 0, 0, 297, 281
 STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
-CAPTION "Giới thiệu OpenKey"
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
-BEGIN
-    ICON            IDI_APP_ICON,IDC_STATIC,14,17,20,20
-    LTEXT           "OpenKey",IDC_STATIC_APP_TITLE,45,14,206,33,SS_NOPREFIX
-    LTEXT           "Bộ gõ Tiếng Việt nguồn mở đa nền tảng",IDC_STATIC_APP_SUB_TITLE,45,40,215,12
-    LTEXT           "Phien ban",IDC_STATIC_APP_VERSION,45,52,227,8
-    CONTROL         "<a>https://github.com/tuyenvm/OpenKey</a>",IDC_SYSLINK_HOME_PAGE,
-                    "SysLink",WS_TABSTOP,105,79,152,10
-    LTEXT           "Trang chủ:",IDC_STATIC_APP_SUB_TITLE2,45,79,47,8
-    LTEXT           "Phiên bản mới:",IDC_STATIC_APP_SUB_TITLE3,45,91,58,8
-    LTEXT           "Fanpage:",IDC_STATIC_APP_SUB_TITLE4,45,103,47,8
-    CONTROL         "<a>https://github.com/tuyenvm/OpenKey/releases</a>",IDC_SYSLINK_NEW_VERSION,
-                    "SysLink",WS_TABSTOP,105,91,175,10
-    CONTROL         "<a>https://www.facebook.com/OpenKeyVN</a>",IDC_SYSLINK_FANPAGE,
-                    "SysLink",WS_TABSTOP,105,104,175,10
-    CTEXT           "Mai Vũ Tuyên © 2019",IDC_STATIC_APP_SUB_TITLE5,80,142,130,8
-    PUSHBUTTON      "Kiểm tra bản mới...",IDC_BUTTON_CHECK_VERSION,44,117,75,14
-END
-
-IDD_DIALOG_MAIN DIALOGEX 0, 0, 297, 261
-STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
-CAPTION "OpenKey 1.4 - Bộ gõ Tiếng Việt"
+CAPTION "LexKey - Bộ gõ Tiếng Việt"
 FONT 8, "MS Shell Dlg", 400, 0, 0x1
 BEGIN
-    PUSHBUTTON      "Cài đặt gốc",ID_BTN_DEFAULT,113,234,71,20
-    GROUPBOX        "Điều khiển",IDC_STATIC,7,7,283,73
+    PUSHBUTTON      "Cài đặt gốc",ID_BTN_DEFAULT,113,254,71,20
+    GROUPBOX        "Điều khiển",IDC_STATIC,7,7,283,93
     LTEXT           "Kiểu gõ:",IDC_STATIC,14,23,27,8
-    COMBOBOX        IDC_COMBO_INPUT_TYPE,64,20,75,30,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "Telex",IDC_STATIC,64,23,75,8
     LTEXT           "Bảng mã:",IDC_STATIC,158,23,38,8
-    COMBOBOX        IDC_COMBO_TABLE_CODE,193,20,90,30,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "Unicode",IDC_STATIC,193,23,90,8
     LTEXT           "Phím chuyển:",IDC_STATIC,14,41,44,8
     CONTROL         "Ctrl",IDC_CHECK_SWITCH_KEY_CTRL,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,64,40,27,10
     CONTROL         "Alt",IDC_CHECK_SWITCH_KEY_ALT,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,97,40,25,10
@@ -129,14 +91,15 @@ BEGIN
     LTEXT           "Chế độ gõ:",IDC_STATIC,14,60,36,8
     CONTROL         "Tiếng Việt",IDC_RADIO_METHOD_VIETNAMESE,"Button",BS_AUTORADIOBUTTON,64,59,47,10
     CONTROL         "Tiếng Anh",IDC_RADIO_METHOD_ENGLISH,"Button",BS_AUTORADIOBUTTON,158,59,48,10
-    DEFPUSHBUTTON   "Đóng",IDBUTTON_OK,200,234,71,20
-    PUSHBUTTON      "Tắt OpenKey",IDBUTTON_EXIT,26,234,71,20
-    CONTROL         "",IDC_TAB_CONTROL,"SysTabControl32",TCS_FIXEDWIDTH,7,89,283,140
+    LTEXT           "Chỉ hỗ trợ kiểu gõ Telex và bảng mã Unicode dựng sẵn. Không hỗ trợ VNI, Simple Telex hay bất kỳ kiểu gõ nào khác, không hỗ trợ TCVN3, VNI Windows, Unicode tổ hợp hay bất kỳ bảng mã nào khác.",IDC_STATIC,14,74,270,22
+    DEFPUSHBUTTON   "Đóng",IDBUTTON_OK,200,254,71,20
+    PUSHBUTTON      "Tắt LexKey",IDBUTTON_EXIT,26,254,71,20
+    CONTROL         "",IDC_TAB_CONTROL,"SysTabControl32",TCS_FIXEDWIDTH,7,109,283,140
 END
 
 IDD_DIALOG_MACRO DIALOGEX 0, 0, 415, 253
 STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
-CAPTION "Thiết lập gõ tắt - OpenKey"
+CAPTION "Thiết lập gõ tắt - LexKey"
 FONT 8, "MS Shell Dlg", 400, 0, 0x1
 BEGIN
     CONTROL         "",IDC_LIST_MACRO_DATA,"SysListView32",LVS_REPORT | LVS_SINGLESEL | LVS_ALIGNLEFT | LVS_NOCOLUMNHEADER | WS_BORDER | WS_TABSTOP,7,41,401,186
@@ -154,7 +117,7 @@ END
 
 IDD_DIALOG_CONVERT_TOOL DIALOGEX 0, 0, 283, 194
 STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
-CAPTION "Công cụ chuyển mã - OpenKey"
+CAPTION "Công cụ chuyển mã - LexKey"
 FONT 8, "MS Shell Dlg", 400, 0, 0x1
 BEGIN
     DEFPUSHBUTTON   "Đóng",IDOK,156,169,71,18
@@ -176,11 +139,7 @@ BEGIN
     CONTROL         "Win",IDC_CHECK_SWITCH_KEY_WIN,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,174,108,28,10
     CONTROL         "Shift",IDC_CHECK_SWITCH_KEY_SHIFT,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,206,108,31,10
     EDITTEXT        IDC_SWITCH_KEY_KEY,241,106,26,12,ES_CENTER | ES_AUTOHSCROLL
-    COMBOBOX        IDC_COMBO_TABLE_CODE_SRC,17,135,95,30,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
-    COMBOBOX        IDC_COMBO_TABLE_CODE_DST,171,135,95,30,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
-    LTEXT           "Bảng mã nguồn",IDC_STATIC,17,125,52,8
-    LTEXT           "Bảng mã đích",IDC_STATIC,222,125,45,8
-    PUSHBUTTON      "Đảo",IDC_BUTTON_CONVERT_SWITCH,124,134,36,14
+    LTEXT           "Chuyển đổi văn bản Unicode (đổi hoa/thường, bỏ dấu)",IDC_STATIC,17,132,249,8
 END
 
 IDD_DIALOG_TAB_GENERAL DIALOGEX 0, 0, 353, 137
@@ -203,11 +162,9 @@ BEGIN
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,69,111,10
     CONTROL         "Viết Hoa chữ cái đầu câu",IDC_CHECK_CAPS_FIRST_CHAR,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,50,95,10
-    CONTROL         "Tự ghi nhớ bảng mã theo ứng dụng",IDC_CHECK_SMART_SWITCH_CODE,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,88,130,10
     CONTROL         "Cho phép gõ trong các ngôn ngữ khác",IDC_CHECK_OTHER_LANGUAGES,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,106,204,10
-    CONTROL         "Tạm tắt OpenKey bằng phím Alt",IDC_CHECK_TEMP_OFF_OPEN_KEY,
+    CONTROL         "Tạm tắt LexKey bằng phím Alt",IDC_CHECK_TEMP_OFF_OPEN_KEY,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,151,88,123,10
 END
 
@@ -241,9 +198,6 @@ BEGIN
     CONTROL         "Khởi động cùng Windows",IDC_CHECK_RUN_WITH_WINDOWS,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,89,119,10
     CONTROL         "Chạy với quyền Admin",IDC_CHECK_RUN_AS_ADMIN,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,151,31,119,10
-    CONTROL         "Kiểm tra bản mới lúc khởi động",IDC_CHECK_CHECK_UPDATE,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,151,70,119,10
-    PUSHBUTTON      "Kiểm tra bản mới...",IDC_BUTTON_CHECK_UPDATE,151,88,75,14
     CONTROL         "Tạo biểu tượng trên Desktop",IDC_CHECK_CHECK_CREATE_SHORTCUT,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,31,119,10
     CONTROL         "Sửa lỗi trên Chromium (beta)",IDC_CHECK_FIX_CHROMIUM,
@@ -263,27 +217,6 @@ BEGIN
     PUSHBUTTON      "Cancel",IDCANCEL,259,247,50,14
 END
 
-IDD_DIALOG_TAB_INFO DIALOGEX 0, 0, 287, 119
-STYLE DS_SETFONT | DS_FIXEDSYS | WS_CHILD
-EXSTYLE WS_EX_TRANSPARENT
-FONT 8, "MS Shell Dlg", 400, 0, 0x1
-BEGIN
-    ICON            IDI_APP_ICON,IDC_STATIC,10,13,20,20
-    LTEXT           "OpenKey - Bộ gõ Tiếng Việt nguồn mở đa nền tảng",IDC_STATIC_APP_TITLE,39,9,206,8,SS_NOPREFIX
-    LTEXT           "Trang chủ",IDC_STATIC_APP_TITLE2,39,19,37,8,SS_NOPREFIX
-    CONTROL         "<a>https://open-key.org</a>",IDC_SYSLINK_HOME_PAGE,
-                    "SysLink",WS_TABSTOP,81,19,101,10
-    LTEXT           "Facebook",IDC_STATIC_APP_TITLE3,39,29,37,8,SS_NOPREFIX
-    CONTROL         "<a>https://www.facebook.com/OpenKeyVN</a>",IDC_SYSLINK_FANPAGE,
-                    "SysLink",WS_TABSTOP,81,29,184,10
-    LTEXT           "OpenKey cho Windows là phần mềm mã nguồn mở và được phát hành miễn phí. Bạn hoàn toàn có thể đóng góp ý kiến, yêu cầu tính năng mới qua email của tác giả hoặc trên github.",IDC_STATIC_APP_SUB_TITLE5,39,61,234,28
-    LTEXT           "Mai Vũ Tuyên © 2019 - ",IDC_STATIC_APP_SUB_TITLE6,39,94,78,8
-    CONTROL         "<a>maivutuyen.91@gmail.com</a>",IDC_SYSLINK_AUTHOR_EMAIL,
-                    "SysLink",WS_TABSTOP,117,94,101,10
-    LTEXT           "Phien ban",IDC_STATIC_APP_VERSION_INFO,39,50,227,8
-    PUSHBUTTON      "Mã nguồn...",IDC_BUTTON_GO_SOURCE_CODE,226,91,50,14
-END
-
 
 /////////////////////////////////////////////////////////////////////////////
 //
@@ -293,20 +226,12 @@ END
 #ifdef APSTUDIO_INVOKED
 GUIDELINES DESIGNINFO
 BEGIN
-    IDD_ABOUTBOX, DIALOG
-    BEGIN
-        LEFTMARGIN, 7
-        RIGHTMARGIN, 280
-        TOPMARGIN, 7
-        BOTTOMMARGIN, 150
-    END
-
     IDD_DIALOG_MAIN, DIALOG
     BEGIN
         LEFTMARGIN, 7
         RIGHTMARGIN, 290
         TOPMARGIN, 7
-        BOTTOMMARGIN, 254
+        BOTTOMMARGIN, 274
     END
 
     IDD_DIALOG_MACRO, DIALOG
@@ -355,14 +280,6 @@ BEGIN
         RIGHTMARGIN, 309
         TOPMARGIN, 7
         BOTTOMMARGIN, 261
-    END
-
-    IDD_DIALOG_TAB_INFO, DIALOG
-    BEGIN
-        LEFTMARGIN, 7
-        RIGHTMARGIN, 280
-        TOPMARGIN, 9
-        BOTTOMMARGIN, 112
     END
 END
 #endif    // APSTUDIO_INVOKED
@@ -421,13 +338,13 @@ BEGIN
     BEGIN
         BLOCK "040904b0"
         BEGIN
-            VALUE "CompanyName", "The OpenKey Project"
-            VALUE "FileDescription", "OpenKey - Bộ gõ Tiếng Việt nguồn mở"
+            VALUE "CompanyName", "Hana"
+            VALUE "FileDescription", "LexKey - Bộ gõ Tiếng Việt (Telex, Unicode)"
             VALUE "FileVersion", "2.0.5.0"
-            VALUE "InternalName", "OpenKey.exe"
+            VALUE "InternalName", "LexKey.exe"
             VALUE "LegalCopyright", "Copyright (C) 2019 - Mai Vũ Tuyên"
-            VALUE "OriginalFilename", "OpenKey.exe"
-            VALUE "ProductName", "OpenKey"
+            VALUE "OriginalFilename", "LexKey.exe"
+            VALUE "ProductName", "LexKey"
             VALUE "ProductVersion", "2.0.5.0"
         END
     END
@@ -445,12 +362,12 @@ END
 
 STRINGTABLE
 BEGIN
-    IDS_APP_TITLE           "OpenKey"
+    IDS_APP_TITLE           "LexKey"
     IDS_TRAY_TITLE          "Bấm vào đây để bật gõ Tiếng Việt"
     IDS_TRAY_TITLE_2        "Bấm vào đây để tắt gõ Tiếng Việt"
     IDS_STRING_CONVERT_COMPLETED 
                             "Chuyển mã thành công!\nKết quả đã được lưu trong Clipboard!"
-    IDS_MAIN_DIALOG_TITLE   "OpenKey %s - Bộ gõ Tiếng Việt"
+    IDS_MAIN_DIALOG_TITLE   "LexKey %s - Bộ gõ Tiếng Việt"
     IDS_STRING_MODERN_ORTHORGRAPHY "Bor d"
     IDC_OPENKEY             "OPENKEY"
     IDS_STRING_MORDEN_ORTHORGRAPHY 
@@ -473,19 +390,16 @@ BEGIN
     IDS_STRING_CAPS_FIRST_CHAR 
                             "Tự động viết hoa sau dấu chấm ngắt câu và sau khi xuống dòng"
     IDS_STRING_SMART_SWITCH_KEY 
-                            "Bạn đang sử dụng Chrome và dùng chế độ gõ Tiếng Việt, bạn chuyển qua Command Prompt và chuyển chế độ gõ qua Tiếng Anh, OpenKey sẽ tự ghi nhớ thao tác cho bạn, khi bạn chuyển về lại Chrome, OpenKey sẽ tự chuyển sang chế độ Tiếng Việt, sau đó nếu lại quay lại Command Prompt, OpenKey cũng sẽ tự đổi qua chế độ Tiếng Anh"
+                            "Bạn đang sử dụng Chrome và dùng chế độ gõ Tiếng Việt, bạn chuyển qua Command Prompt và chuyển chế độ gõ qua Tiếng Anh, LexKey sẽ tự ghi nhớ thao tác cho bạn, khi bạn chuyển về lại Chrome, LexKey sẽ tự chuyển sang chế độ Tiếng Việt, sau đó nếu lại quay lại Command Prompt, LexKey cũng sẽ tự đổi qua chế độ Tiếng Anh"
     IDS_STRING_SUPPORT_METRO 
                             "Hỗ trợ các ứng dụng Metro như Facebook Messenger, Instargram,..."
-    IDS_STRING_RUN_ON_STARTUP "Tự chạy OpenKey khi khởi động Windows"
-    IDS_STRING_SHOW_ON_STARTUP "Hiện bảng điều khiển mỗi lần chạy OpenKey"
+    IDS_STRING_RUN_ON_STARTUP "Tự chạy LexKey khi khởi động Windows"
+    IDS_STRING_SHOW_ON_STARTUP "Hiện bảng điều khiển mỗi lần chạy LexKey"
     IDS_STRING_CREATE_DESKTOP 
-                            "Tạo biểu tượng OpenKey ở Desktop để có thể tìm thấy nhanh khi cần thiết"
-    IDS_STRING_RUN_AS_ADMIN "Khởi động lại OpenKey với quyền Admin để có thể gõ được tiếng Việt trong game, bạn sẽ được yêu cầu khởi động lại chương trình OpenKey"
-    IDS_STRING_CHECK_UPDATE "Kiểm tra bản mới mỗi lần khởi động OpenKey"
-    IDS_STRING_REMEMBER_TABLE_CODE 
-                            "OpenKey sẽ tự động ghi nhớ bạn đã dùng bảng mã nào cho ứng dụng nào, để lần sau khi chuyển qua ứng dụng đó, OpenKey sẽ tự động chuyển sang bảng mã đó cho bạn. Rất thích hợp cho các ứng dụng kỹ thuật như Photoshop, CAD,..."
+                            "Tạo biểu tượng LexKey ở Desktop để có thể tìm thấy nhanh khi cần thiết"
+    IDS_STRING_RUN_AS_ADMIN "Khởi động lại LexKey với quyền Admin để có thể gõ được tiếng Việt trong game, bạn sẽ được yêu cầu khởi động lại chương trình LexKey"
     IDS_STRING_TEMP_OFF_OPENKEY 
-                            "Bằng cách bấm phím Alt, OpenKey sẽ tạm ngừng hoạt động cho tới khi bạn gõ 1 từ mới."
+                            "Bằng cách bấm phím Alt, LexKey sẽ tạm ngừng hoạt động cho tới khi bạn gõ 1 từ mới."
 END
 
 STRINGTABLE
@@ -508,8 +422,6 @@ BEGIN
     IDS_STRING_BEEP         "Kêu tiếng bíp mỗi khi chuyển chế độ gõ, không áp dụng với Loại trừ ứng dụng thông minh"
     IDS_STRING_VIET         "Bật chế độ gõ Tiếng Việt"
     IDS_STRING_ENG          "Bật chế độ gõ Tiếng Anh"
-    IDS_STRING_CODE         "Chọn bảng mã cần gõ"
-    IDS_STRING_INPUT        "Chọn kiểu gõ quen thuộc của bạn"
     IDS_STRING_MACRO        "Bật tính năng gõ tắt"
     IDS_STRING_QUICK_TELEX  "Thay thế cc=ch, gg=gi, kk=kh, nn=ng, qq=qu, pp=ph, tt=th"
     IDS_STRING_MACRO_IN_ENG "Vẫn có thể gõ tắt khi bạn đang ở chế độ Tiếng Anh"
